@@ -28,10 +28,10 @@ fn solve_substitution(msg: &str, k: &str) -> String {
 
     for c in msg.chars() {
         if ALPHABET.contains(c) {
-            let pos = ALPHABET.find(c).unwrap();
-            res.push(k.as_bytes()[pos] as char);
+            let pos = k.find(c).unwrap();
+            res.push(ALPHABET.as_bytes()[pos] as char);
         } else {
-            continue;
+            res.push(c);
         }
     }
     res
