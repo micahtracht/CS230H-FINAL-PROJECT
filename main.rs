@@ -7,7 +7,7 @@ fn main() {
     if args.len() != 4 {
         panic!("Expected 3 arguments: email, port, host");
     }
-    let (email, port, host) = (&args[1], &args[3], &args[2]);
+    let (email, port, host) = (&args[1], &args[2], &args[3]);
 
     let mut sock = TcpStream::connect((host.as_str(), port.parse::<u16>().unwrap())).unwrap();
     let mut reader = BufReader::new(sock.try_clone().unwrap());
