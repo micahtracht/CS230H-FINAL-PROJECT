@@ -2,6 +2,27 @@ use std::env;
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpStream;
 
+const ALPHABET: &str = "abcdefghijklmnopqrstuvwxyz";
+
+fn shift(letter: char, s: i32) -> char {
+    let pos = ALPHABET.find(letter).unwrap() as i32;
+    ALPHABET.as_bytes()[(pos + s).rem_euclid(26) as usize] as char
+}
+
+fn solve_caesar(msg: &str, k: &str) -> String {
+    let s: i32 = k.parse().unwrap();
+    let mut res = String::new();
+
+    for c in msg.chars() {
+        if ALPHABET.contains(c) {
+            res.push(shift(c, s));
+        } else {
+            continue;
+        }
+    }
+    res
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() != 4 {
@@ -16,5 +37,16 @@ fn main() {
 
     let mut rl = String::new();
     reader.read_line(&mut rl).unwrap();
-    print!("{}", rl);
+    if rl == "" {
+        panic!("Server disconnected before sending the flag.");
+    }
+    let line = rl.trim_end_matches(['\r', '\n']);
+    let toks: Vec<&str> = line.splitn(6, ' ').collect();
+    if toks.len() != 5 || toks[0] != "cs230" || toks[1] != "STATUS" {
+        panic!("Got an unexpected server message.");
+    }
+    let (c, k, msg) = (toks[2], toks[3], toks[4]);
+    assert_eq!(c, "caesar");
+    let ans = solve_caesar(msg, k);
+    sock.write_all(format!("cs230 {}\n", ans).as_bytes()).unwrap();
 }
