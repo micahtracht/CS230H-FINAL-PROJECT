@@ -23,6 +23,30 @@ fn solve_caesar(msg: &str, k: &str) -> String {
     res
 }
 
+fn solve_substitution(msg: &str, k: &str) -> String {
+    let mut res = String::new();
+
+    for c in msg.chars() {
+        if ALPHABET.contains(c) {
+            let pos = ALPHABET.find(c).unwrap();
+            res.push(k.as_bytes()[pos] as char);
+        } else {
+            continue;
+        }
+    }
+    res
+}
+
+fn decode(cipher: &str, key: &str, msg: &str) -> String {
+    if cipher == "caesar" {
+        return solve_caesar(msg, key);
+    }
+    if cipher == "substitution" {
+        return solve_substitution(msg, key);
+    }
+    panic!("Invalid cipher");
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() != 4 {
@@ -51,7 +75,6 @@ fn main() {
         panic!("Got an unexpected server message.");
     }
     let (c, k, msg) = (toks[2], toks[3], toks[4]);
-    assert_eq!(c, "caesar");
-    let ans = solve_caesar(msg, k);
+    let ans = decode(c, k, msg);
     sock.write_all(format!("cs230 {}\n", ans).as_bytes()).unwrap();
 }
