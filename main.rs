@@ -23,6 +23,24 @@ fn solve_caesar(msg: &str, k: &str) -> String {
     res
 }
 
+fn solve_viginere(msg: &str, k: &str) -> String {
+    let mut res = String::new();
+    let mut kidx = 0;
+
+    for c in msg.chars() {
+        if ALPHABET.contains(c) {
+            let s = ALPHABET.find(k.as_bytes()[kidx] as char).unwrap() as i32;
+            let pos = ALPHABET.find(c).unwrap() as i32;
+            res.push(ALPHABET.as_bytes()[(pos - s).rem_euclid(26) as usize] as char);
+        } else {
+            res.push(c);
+        }
+        kidx += 1;
+    }
+
+    res
+}
+
 fn solve_substitution(msg: &str, k: &str) -> String {
     let mut res = String::new();
 
@@ -40,6 +58,9 @@ fn solve_substitution(msg: &str, k: &str) -> String {
 fn decode(cipher: &str, key: &str, msg: &str) -> String {
     if cipher == "caesar" {
         return solve_caesar(msg, key);
+    }
+    if cipher == "vigenere" {
+        return solve_viginere(msg, key);
     }
     if cipher == "substitution" {
         return solve_substitution(msg, key);
@@ -59,22 +80,27 @@ fn main() {
 
     sock.write_all(format!("cs230 HELLO {}\n", email).as_bytes()).unwrap();
 
-    let mut rl = String::new();
-    reader.read_line(&mut rl).unwrap();
-    if rl == "" {
-        panic!("Server disconnected before sending the flag.");
-    }
-    let line = rl.trim_end_matches(['\r', '\n']);
-    let toks: Vec<&str> = line.splitn(5, ' ').collect();
-    if toks.len() == 3 && toks[0] == "cs230" && toks[2] == "BYE" {
-        println!("{}", line);
-        return;
-    }
+    loop {
+        let mut rl = String::new();
+        reader.read_line(&mut rl).unwrap();
+        if rl == "" {
+            panic!("Server disconnected before sending the flag.");
+        }
 
-    if toks.len() != 5 || toks[0] != "cs230" || toks[1] != "STATUS" {
-        panic!("Got an unexpected server message.");
+        let line = rl.trim_end();
+        let toks: Vec<&str> = line.splitn(5, ' ').collect();
+        if toks.len() == 3 && toks[0] == "cs230" && toks[2] == "BYE" {
+            println!("{}", line);
+            return; // toks[1] is the flag
+        }
+
+        if toks.len() != 5 || toks[0] != "cs230" || toks[1] != "STATUS" {
+            panic!("Got an unexpected server message.");
+        }
+
+        let (c, k, msg) = (toks[2], toks[3], toks[4]);
+        let ans = decode(c, k, msg);
+
+        sock.write_all(format!("cs230 {}\n", ans).as_bytes()).unwrap();
     }
-    let (c, k, msg) = (toks[2], toks[3], toks[4]);
-    let ans = decode(c, k, msg);
-    sock.write_all(format!("cs230 {}\n", ans).as_bytes()).unwrap();
 }
