@@ -32,10 +32,10 @@ fn solve_viginere(msg: &str, k: &str) -> String {
             let s = ALPHABET.find(k.as_bytes()[kidx] as char).unwrap() as i32;
             let pos = ALPHABET.find(c).unwrap() as i32;
             res.push(ALPHABET.as_bytes()[(pos - s).rem_euclid(26) as usize] as char);
+            kidx += 1;
         } else {
             res.push(c);
         }
-        kidx += 1;
     }
 
     res
@@ -59,7 +59,7 @@ fn decode(cipher: &str, key: &str, msg: &str) -> String {
     if cipher == "caesar" {
         return solve_caesar(msg, key);
     }
-    if cipher == "vigenere" {
+    if ["vignere", "vigenere"].contains(&cipher) {
         return solve_viginere(msg, key);
     }
     if cipher == "substitution" {
@@ -87,7 +87,7 @@ fn main() {
             panic!("Server disconnected before sending the flag.");
         }
 
-        let line = rl.trim_end();
+        let line = rl.trim_end_matches(['\r', '\n']);
         let toks: Vec<&str> = line.splitn(5, ' ').collect();
         if toks.len() == 3 && toks[0] == "cs230" && toks[2] == "BYE" {
             println!("{}", line);
