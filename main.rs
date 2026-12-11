@@ -12,7 +12,7 @@ fn main() {
     let mut sock = TcpStream::connect((host.as_str(), port.parse::<u16>().unwrap())).unwrap();
     let mut reader = BufReader::new(sock.try_clone().unwrap());
 
-    sock.write_all(format!("cs230 HELLO{}", email).as_bytes()).unwrap();
+    sock.write_all(format!("cs230 HELLO {}\n", email).as_bytes()).unwrap();
 
     let mut rl = String::new();
     reader.read_line(&mut rl).unwrap();
