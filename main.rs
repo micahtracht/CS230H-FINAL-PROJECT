@@ -6,7 +6,7 @@ const ALPHABET: &str = "abcdefghijklmnopqrstuvwxyz";
 
 fn shift(letter: char, s: i32) -> char {
     let pos = ALPHABET.find(letter).unwrap() as i32;
-    ALPHABET.as_bytes()[(pos + s).rem_euclid(26) as usize] as char
+    ALPHABET.as_bytes()[(pos - s).rem_euclid(26) as usize] as char
 }
 
 fn solve_caesar(msg: &str, k: &str) -> String {
@@ -17,7 +17,7 @@ fn solve_caesar(msg: &str, k: &str) -> String {
         if ALPHABET.contains(c) {
             res.push(shift(c, s));
         } else {
-            continue;
+            res.push(c);
         }
     }
     res
@@ -41,7 +41,12 @@ fn main() {
         panic!("Server disconnected before sending the flag.");
     }
     let line = rl.trim_end_matches(['\r', '\n']);
-    let toks: Vec<&str> = line.splitn(6, ' ').collect();
+    let toks: Vec<&str> = line.splitn(5, ' ').collect();
+    if toks.len() == 3 && toks[0] == "cs230" && toks[2] == "BYE" {
+        println!("{}", line);
+        return;
+    }
+
     if toks.len() != 5 || toks[0] != "cs230" || toks[1] != "STATUS" {
         panic!("Got an unexpected server message.");
     }
